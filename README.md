@@ -1,21 +1,35 @@
-# StudyBuddy – 14 Days of AI Agents
+# StudyBuddy – Learning Resources
 
-## About the Project
+This folder contains publicly available learning resources collected for the StudyBuddy AI Learning Assistant project.
 
-StudyBuddy is an AI-powered learning assistant designed to help students learn Python programming and Data Structures and Algorithms (DSA) in a simple and interactive way. The goal of this project is to develop an intelligent AI agent that can understand student questions, explain programming concepts, provide learning resources, generate practice questions, and guide students throughout their learning journey. This project will be developed step by step as part of the 14 Days of AI Agents challenge.
+These resources will be used as reference material while developing the AI agent.
 
-## Project Goals
+## 1. Python Official Tutorial
 
-- Help students understand programming concepts.
-- Provide simple explanations for difficult topics.
-- Generate coding practice questions.
-- Support Python and DSA learning.
-- Build an AI agent that can use tools to assist students.
+**Source:** Python Software Foundation
 
-## Challenge Progress
+**Link:** https://docs.python.org/3/tutorial/
 
-- Day 1: Introduction to AI Agents and Generative AI.
+**Purpose:** To understand Python programming concepts, syntax, functions, control flow and basic programming.
 
-## Technologies
+## 2. OpenDSA – Data Structures and Algorithms
 
-Technologies and tools will be added as the project develops.
+**Source:** OpenDSA Project
+
+**Link:** https://opendsa-server.cs.vt.edu/ODSA/Books/Everything/html/
+
+**Purpose:** To study data structures, algorithms, sorting, searching and their visualizations.
+
+## 3. Python Data Structures Documentation
+
+**Source:** Python Software Foundation
+
+**Link:** https://docs.python.org/3/tutorial/datastructures.html
+
+**Purpose:** To learn Python lists, tuples, sets, dictionaries and other built-in data structures.
+
+## Usage Note
+
+These resources are publicly accessible online. Their original content belongs to their respective authors or organizations.
+
+The links are saved here for educational and reference purposes. Any content reused or redistributed in the StudyBuddy project will follow the applicable licensing and attribution requirements.
