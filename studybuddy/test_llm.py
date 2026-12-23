@@ -1,4 +1,4 @@
-from llm import get_llm
+from studybuddy.llm import get_llm
 
 # Create the language model
 llm = get_llm()
