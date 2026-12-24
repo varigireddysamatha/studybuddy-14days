@@ -99,7 +99,7 @@ Quality scores are based on my assessment of answer correctness, clarity, and us
 |---|---:|
 | GPT-OSS 120B | 5/5 |
 | GPT-OSS 20B | 5/5 |
-| Llama 3.2 | 4/5 |
+| Llama 3.2 | 5/5 |
 
 ### Observations
 
