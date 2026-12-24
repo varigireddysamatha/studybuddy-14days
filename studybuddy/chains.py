@@ -14,21 +14,35 @@ console = Console()
 llm = get_llm()
 
 
-# STEP 1: Explain Chain
+# STEP 1: EXPLAIN CHAIN
 
 explain_prompt = ChatPromptTemplate.from_messages([
-    ("system", "You explain topics to a {level} learner in under 120 words."),
-    ("human", "Explain {topic}.")
+    (
+        "system",
+        "You are a friendly and patient learning assistant. "
+        "Explain the given educational topic to a {level} learner. "
+        "Use simple language and a suitable example. "
+        "Keep the explanation under 150 words. "
+        "If the topic is not educational or you are unsure, "
+        "clearly communicate that."
+    ),
+    ("human", "Explain the topic: {topic}")
 ])
 
 explain_chain = explain_prompt | llm | StrOutputParser()
 
 
-# STEP 2: Study Chain
+# STEP 2: STUDY CHAIN
 
-revision_prompt = ChatPromptTemplate.from_template(
-    "Turn this explanation into exactly 3 short revision bullet points:\n\n{text}"
-)
+revision_prompt = ChatPromptTemplate.from_messages([
+    (
+        "system",
+        "You are a helpful study assistant. "
+        "Create exactly 3 accurate, short and useful revision points "
+        "based only on the given explanation."
+    ),
+    ("human", "Create 3 revision points from this explanation:\n\n{text}")
+])
 
 study_chain = (
     explain_chain
@@ -43,35 +57,98 @@ study_chain = (
 
 if __name__ == "__main__":
 
+    # WELCOME SCREEN
+
     console.print(
         Panel(
-            "[bold cyan]STUDYBUDDY - AI LEARNING ASSISTANT[/bold cyan]\n"
-            "[white]Day 4: Prompt Templates and Chains[/white]",
-            border_style="cyan"
+            "[bold cyan]STUDYBUDDY[/bold cyan]\n"
+            "[white]Your AI Learning Assistant[/white]\n\n"
+            "Learn concepts easily and prepare for revision!",
+            border_style="cyan",
+            padding=(1, 3)
         )
     )
 
-    # EXPLAIN CHAIN
+    # INSTRUCTIONS
 
-    console.print(Rule("[bold green]EXPLAIN CHAIN[/bold green]"))
+    console.print(
+        Panel(
+            "[bold green]What can you learn?[/bold green]\n\n"
+            "• Python Programming\n"
+            "• Data Structures and Algorithms\n"
+            "• Machine Learning\n"
+            "• Artificial Intelligence\n"
+            "• Computer Science Concepts\n\n"
+            "[bold yellow]Example topics:[/bold yellow]\n"
+            "Python Functions, Binary Search, Linked Lists,\n"
+            "Linear Regression, Artificial Intelligence",
+            title="Getting Started",
+            border_style="blue"
+        )
+    )
 
-    explanation = explain_chain.invoke({
-        "level": "school",
-        "topic": "Python Loops"
-    })
+    # USER INPUT
+
+    console.print(Rule("[bold green]START LEARNING[/bold green]"))
+
+    topic = console.input(
+        "\n[bold yellow]Enter the topic you want to learn: [/bold yellow]"
+    ).strip()
+
+    if not topic:
+        console.print("[bold red]Please enter a topic![/bold red]")
+        raise SystemExit
+
+    # LEVEL SELECTION
+
+    console.print(
+        Panel(
+            "1. School\n"
+            "2. College\n"
+            "3. Professional",
+            title="[bold cyan]Choose Your Learning Level[/bold cyan]",
+            border_style="blue"
+        )
+    )
+
+    level_options = {
+        "1": "school",
+        "2": "college",
+        "3": "professional"
+    }
+
+    choice = console.input(
+        "[bold yellow]Enter your choice (1/2/3): [/bold yellow]"
+    ).strip()
+
+    if choice not in level_options:
+        console.print("[bold red]Invalid choice! Please select 1, 2 or 3.[/bold red]")
+        raise SystemExit
+
+    level = level_options[choice]
+
+    # EXPLANATION
+
+    console.print(Rule("[bold green]GENERATING EXPLANATION[/bold green]"))
+
+    with console.status("[bold cyan]StudyBuddy is preparing your explanation..."):
+        explanation = explain_chain.invoke({
+            "topic": topic,
+            "level": level
+        })
 
     console.print(
         Panel(
             Markdown(explanation),
-            title="[bold yellow]Python Loops - School Level[/bold yellow]",
+            title=f"[bold green]{topic} - {level.capitalize()} Level[/bold green]",
             border_style="green",
             padding=(1, 2)
         )
     )
 
-    # STUDY CHAIN WITH BATCH
+    # BATCH PROCESSING
 
-    console.print(Rule("[bold green]STUDY CHAIN - BATCH PROCESSING[/bold green]"))
+    console.print(Rule("[bold green]REVISION PRACTICE - BATCH PROCESSING[/bold green]"))
 
     topics = [
         {"level": "college", "topic": "Python Functions"},
@@ -79,22 +156,26 @@ if __name__ == "__main__":
         {"level": "college", "topic": "Python Dictionaries"}
     ]
 
-    results = study_chain.batch(topics)
+    with console.status("[bold cyan]Generating revision points..."):
+        results = study_chain.batch(topics)
 
-    for topic, result in zip(topics, results):
+    for item, result in zip(topics, results):
 
         console.print(
             Panel(
                 Markdown(result),
-                title=f"[bold cyan]{topic['topic']} - Revision Points[/bold cyan]",
+                title=f"[bold cyan]{item['topic']} - Revision Points[/bold cyan]",
                 border_style="blue",
                 padding=(1, 2)
             )
         )
 
+    # COMPLETION
+
     console.print(
         Panel(
-            "[bold green]Day 4 Chain Execution Completed Successfully![/bold green]",
+            "[bold green]Learning session completed successfully![/bold green]\n"
+            "Keep learning and revising with StudyBuddy!",
             border_style="green"
         )
     )
