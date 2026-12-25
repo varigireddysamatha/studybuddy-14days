@@ -3,6 +3,7 @@ from langchain_core.output_parsers import StrOutputParser
 from langchain_core.runnables import RunnableLambda
 
 from studybuddy.llm import get_llm
+from studybuddy.schemas import FlashcardSet, QuizSet
 
 from rich.console import Console
 from rich.panel import Panel
@@ -14,7 +15,7 @@ console = Console()
 llm = get_llm()
 
 
-# STEP 1: EXPLAIN CHAIN
+# DAY 4: EXPLAIN CHAIN
 
 explain_prompt = ChatPromptTemplate.from_messages([
     (
@@ -32,7 +33,7 @@ explain_prompt = ChatPromptTemplate.from_messages([
 explain_chain = explain_prompt | llm | StrOutputParser()
 
 
-# STEP 2: STUDY CHAIN
+# DAY 4: STUDY CHAIN
 
 revision_prompt = ChatPromptTemplate.from_messages([
     (
@@ -53,11 +54,114 @@ study_chain = (
 )
 
 
-# MAIN PROGRAM
+# DAY 5: FLASHCARD CHAIN
+
+flashcard_prompt = ChatPromptTemplate.from_messages([
+    (
+        "system",
+        "You are an accurate educational flashcard generator. "
+        "Create exactly five useful flashcards about the given topic. "
+        "Use beginner-friendly questions and short answers. "
+        "Every answer must be factually correct. "
+        "Avoid misleading statements, repeated questions and vague answers. "
+        "If the topic is outside computer science or education, "
+        "still create accurate educational flashcards if possible."
+    ),
+    ("human", "Create five flashcards about: {topic}")
+])
+
+flashcard_maker = llm.with_structured_output(FlashcardSet)
+
+flashcard_chain = flashcard_prompt | flashcard_maker
+
+
+def make_flashcards(topic):
+
+    result = flashcard_chain.invoke({
+        "topic": topic
+    })
+
+    if len(result.cards) != 5:
+        raise ValueError("The flashcard generator must return exactly five cards.")
+
+    return result
+
+
+# DAY 5: QUIZ CHAIN
+
+quiz_prompt = ChatPromptTemplate.from_messages([
+    (
+        "system",
+        """
+You are an expert computer science teacher and quiz creator.
+
+Create exactly THREE factually accurate multiple-choice questions
+about the given educational topic.
+
+STRICT RULES:
+
+1. Each question must have exactly four options.
+2. Options must be short terms or phrases, not full sentences.
+3. All four options must be different.
+4. Only ONE option must be clearly correct.
+5. The correct_answer field must contain the exact text of one option.
+6. Do not create ambiguous questions.
+7. Avoid questions involving vague claims such as
+   'most common', 'best', or 'primary' unless the answer is
+   universally established and the question is specific.
+8. Do not create questions where multiple options can be correct.
+9. Include a short explanation for the correct answer.
+10. Check the question, options and correct answer for factual accuracy
+    before returning the result.
+
+EXAMPLE OF GOOD FORMAT:
+
+Question: Which type of learning uses labeled training data?
+
+Options:
+- Supervised Learning
+- Unsupervised Learning
+- Reinforcement Learning
+- Deep Learning
+
+Correct answer: Supervised Learning
+
+Explanation: Supervised learning trains a model using labeled examples.
+
+Return exactly three questions.
+"""
+    ),
+    ("human", "Create a beginner-friendly quiz about: {topic}")
+])
+
+quiz_maker = llm.with_structured_output(QuizSet)
+
+quiz_chain = quiz_prompt | quiz_maker
+
+
+def make_quiz(topic):
+
+    result = quiz_chain.invoke({
+        "topic": topic
+    })
+
+    if len(result.questions) != 3:
+        raise ValueError("The quiz must contain exactly three questions.")
+
+    for question in result.questions:
+
+        if len(question.options) != 4:
+            raise ValueError("Each question must have four options.")
+
+        if not 0 <= question.correct_index <= 3:
+            raise ValueError("Invalid correct answer index.")
+
+    return result
+
+
+# DAY 4: MAIN PROGRAM
 
 if __name__ == "__main__":
-
-    # WELCOME SCREEN
 
     console.print(
         Panel(
@@ -68,8 +172,6 @@ if __name__ == "__main__":
             padding=(1, 3)
         )
     )
-
-    # INSTRUCTIONS
 
     console.print(
         Panel(
@@ -87,8 +189,6 @@ if __name__ == "__main__":
         )
     )
 
-    # USER INPUT
-
     console.print(Rule("[bold green]START LEARNING[/bold green]"))
 
     topic = console.input(
@@ -98,8 +198,6 @@ if __name__ == "__main__":
     if not topic:
         console.print("[bold red]Please enter a topic![/bold red]")
         raise SystemExit
-
-    # LEVEL SELECTION
 
     console.print(
         Panel(
@@ -122,16 +220,14 @@ if __name__ == "__main__":
     ).strip()
 
     if choice not in level_options:
-        console.print("[bold red]Invalid choice! Please select 1, 2 or 3.[/bold red]")
+        console.print("[bold red]Invalid choice![/bold red]")
         raise SystemExit
 
     level = level_options[choice]
 
-    # EXPLANATION
-
     console.print(Rule("[bold green]GENERATING EXPLANATION[/bold green]"))
 
-    with console.status("[bold cyan]StudyBuddy is preparing your explanation..."):
+    with console.status("[bold cyan]Preparing explanation..."):
         explanation = explain_chain.invoke({
             "topic": topic,
             "level": level
@@ -140,13 +236,10 @@ if __name__ == "__main__":
     console.print(
         Panel(
             Markdown(explanation),
-            title=f"[bold green]{topic} - {level.capitalize()} Level[/bold green]",
-            border_style="green",
-            padding=(1, 2)
+            title=f"{topic} - {level.capitalize()} Level",
+            border_style="green"
         )
     )
-
-    # BATCH PROCESSING
 
     console.print(Rule("[bold green]REVISION PRACTICE - BATCH PROCESSING[/bold green]"))
 
@@ -160,17 +253,13 @@ if __name__ == "__main__":
         results = study_chain.batch(topics)
 
     for item, result in zip(topics, results):
-
         console.print(
             Panel(
                 Markdown(result),
-                title=f"[bold cyan]{item['topic']} - Revision Points[/bold cyan]",
-                border_style="blue",
-                padding=(1, 2)
+                title=f"{item['topic']} - Revision Points",
+                border_style="blue"
             )
         )
-
-    # COMPLETION
 
     console.print(
         Panel(
