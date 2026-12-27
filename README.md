@@ -1,72 +1,119 @@
+# StudyBuddy – AI-Powered Learning Assistant
 
-# StudyBuddy – Learning Resources
+StudyBuddy is an AI-powered learning assistant designed to help students understand Python and Data Structures and Algorithms (DSA) through interactive learning.
 
-This folder contains publicly available learning resources collected for the StudyBuddy AI Learning Assistant project.
+## Features
 
-These resources will be used as reference material while developing the AI agent.
+StudyBuddy provides three learning modes:
 
-## 1. Python Official Tutorial
+### 1. Chat Mode
+- Interact with StudyBuddy using natural language.
+- Ask questions about Python, DSA and programming concepts.
+- Maintains conversation history during the session.
 
-**Source:** Python Software Foundation
+### 2. Explain Mode
+- Get simple explanations of programming topics.
+- Choose your learning level.
+- Receive three important revision points.
 
-**Link:** https://docs.python.org/3/tutorial/
+### 3. Flashcards Mode
+- Generate five AI-powered flashcards for a selected topic.
+- Review questions and answers using expandable cards.
 
-**Purpose:** To understand Python programming concepts, syntax, functions, control flow and basic programming.
+## Application Screenshot
 
-## 2. OpenDSA – Data Structures and Algorithms
+![StudyBuddy Web App](screenshots/studybuddy-v0.1.png)
 
-**Source:** OpenDSA Project
+## Technologies Used
 
-**Link:** https://opendsa-server.cs.vt.edu/ODSA/Books/Everything/html/
+- Python
+- LangChain
+- Streamlit
+- Groq LLM
+- Ollama
+- Pydantic
+- Rich
 
-**Purpose:** To study data structures, algorithms, sorting, searching and their visualizations.
+## Project Structure
 
-## 3. Python Data Structures Documentation
+text
+studybuddy-14days/
+│
+├── app.py
+├── studybuddy/
+│   ├── llm.py
+│   ├── chains.py
+│   ├── schemas.py
+│   └── chat.py
+│
+├── daily/
+│   ├── day01.md
+│   ├── day02.md
+│   ├── day03.md
+│   ├── day04.md
+│   ├── day05.md
+│   ├── day06.md
+│   └── day07.md
+│
+├── data/
+│   └── README.md
+│
+├── screenshots/
+│   └── studybuddy-v0.1.png
+│
+├── requirements.txt
+├── .env.example
+└── .gitignore
 
-**Source:** Python Software Foundation
+## Installation and Setup
 
-**Link:** https://docs.python.org/3/tutorial/datastructures.html
+### 1. Clone the repository
 
-**Purpose:** To learn Python lists, tuples, sets, dictionaries and other built-in data structures.
-
-## Usage Note
-
-These resources are publicly accessible online. Their original content belongs to their respective authors or organizations.
-
-
-# StudyBuddy – Learning Resources
-
-This folder contains publicly available learning resources collected for the StudyBuddy AI Learning Assistant project.
-
-These resources will be used as reference material while developing the AI agent.
-
-## 1. Python Official Tutorial
-
-**Source:** Python Software Foundation
-
-**Link:** https://docs.python.org/3/tutorial/
-
-**Purpose:** To understand Python programming concepts, syntax, functions, control flow and basic programming.
-
-## 2. OpenDSA – Data Structures and Algorithms
-
-**Source:** OpenDSA Project
-
-**Link:** https://opendsa-server.cs.vt.edu/ODSA/Books/Everything/html/
-
-**Purpose:** To study data structures, algorithms, sorting, searching and their visualizations.
-
-## 3. Python Data Structures Documentation
-
-**Source:** Python Software Foundation
-
-**Link:** https://docs.python.org/3/tutorial/datastructures.html
-
-**Purpose:** To learn Python lists, tuples, sets, dictionaries and other built-in data structures.
-
-## Usage Note
-
-These resources are publicly accessible online. Their original content belongs to their respective authors or organizations.
+bash
+git clone https://github.com/varigireddysamatha/studybuddy-14days.git
+cd studybuddy-14days
 
 
-The links are saved here for educational and reference purposes. Any content reused or redistributed in the StudyBuddy project will follow the applicable licensing and attribution requirements.
+### 2. Create a virtual environment
+
+bash
+python -m venv .venv
+
+
+### 3. Activate the environment
+
+Windows:
+
+bash
+.venv\Scripts\activate
+
+
+### 4. Install dependencies
+
+bash
+pip install -r requirements.txt
+
+### 5. Configure API key
+
+Create a `.env` file using `.env.example` as a reference and add your API key.
+
+Never upload your actual `.env` file or API key to GitHub.
+
+### 6. Run the application
+bash
+streamlit run app.py
+
+
+The application will open in your browser.
+
+## Learning Journey
+
+This project is part of the **#14DaysOfAIAgents** challenge.
+
+Each day's learning and implementation details are documented in the `daily/` folder.
+
+## Author
+
+**Varigireddy Samatha**  
+CSE (Data Science)  
+Rajeev Gandhi Memorial College of Engineering and Technology
