@@ -27,3 +27,12 @@ def get_llm(temperature=0.3):
         raise ValueError(
             "Invalid LLM_PROVIDER. Choose 'groq' or 'ollama'."
         )
+
+
+def get_summary_llm():
+
+    return ChatGroq(
+        model="openai/gpt-oss-20b",
+        temperature=0.2,
+        max_tokens=2000
+    )

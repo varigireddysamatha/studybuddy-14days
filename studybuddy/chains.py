@@ -2,7 +2,7 @@ from langchain_core.prompts import ChatPromptTemplate
 from langchain_core.output_parsers import StrOutputParser
 from langchain_core.runnables import RunnableLambda
 
-from studybuddy.llm import get_llm
+from studybuddy.llm import get_llm, get_summary_llm
 from studybuddy.schemas import FlashcardSet, QuizSet
 
 from rich.console import Console
@@ -15,7 +15,9 @@ console = Console()
 llm = get_llm()
 
 
+# ==========================================
 # DAY 4: EXPLAIN CHAIN
+# ==========================================
 
 explain_prompt = ChatPromptTemplate.from_messages([
     (
@@ -33,7 +35,9 @@ explain_prompt = ChatPromptTemplate.from_messages([
 explain_chain = explain_prompt | llm | StrOutputParser()
 
 
+# ==========================================
 # DAY 4: STUDY CHAIN
+# ==========================================
 
 revision_prompt = ChatPromptTemplate.from_messages([
     (
@@ -54,7 +58,9 @@ study_chain = (
 )
 
 
+# ==========================================
 # DAY 5: FLASHCARD CHAIN
+# ==========================================
 
 flashcard_prompt = ChatPromptTemplate.from_messages([
     (
@@ -82,12 +88,16 @@ def make_flashcards(topic):
     })
 
     if len(result.cards) != 5:
-        raise ValueError("The flashcard generator must return exactly five cards.")
+        raise ValueError(
+            "The flashcard generator must return exactly five cards."
+        )
 
     return result
 
 
+# ==========================================
 # DAY 5: QUIZ CHAIN
+# ==========================================
 
 quiz_prompt = ChatPromptTemplate.from_messages([
     (
@@ -114,20 +124,6 @@ STRICT RULES:
 10. Check the question, options and correct answer for factual accuracy
     before returning the result.
 
-EXAMPLE OF GOOD FORMAT:
-
-Question: Which type of learning uses labeled training data?
-
-Options:
-- Supervised Learning
-- Unsupervised Learning
-- Reinforcement Learning
-- Deep Learning
-
-Correct answer: Supervised Learning
-
-Explanation: Supervised learning trains a model using labeled examples.
-
 Return exactly three questions.
 """
     ),
@@ -146,20 +142,77 @@ def make_quiz(topic):
     })
 
     if len(result.questions) != 3:
-        raise ValueError("The quiz must contain exactly three questions.")
+        raise ValueError(
+            "The quiz must contain exactly three questions."
+        )
 
     for question in result.questions:
 
         if len(question.options) != 4:
-            raise ValueError("Each question must have four options.")
+            raise ValueError(
+                "Each question must have four options."
+            )
 
         if not 0 <= question.correct_index <= 3:
-            raise ValueError("Invalid correct answer index.")
+            raise ValueError(
+                "Invalid correct answer index."
+            )
 
     return result
 
 
+# ==========================================
+# DAY 8: DOCUMENT SUMMARISATION CHAIN
+# ==========================================
+
+summarise_prompt = ChatPromptTemplate.from_messages([
+    (
+        "system",
+        """
+You are StudyBuddy, a helpful document summarisation assistant.
+
+Your task is to summarise the given study material.
+
+Follow these rules:
+
+1. Use simple and beginner-friendly English.
+2. Include the important concepts.
+3. Preserve important definitions.
+4. Include useful examples from the document.
+5. Do not add information that is not supported by the document.
+6. Avoid unnecessary repetition.
+7. Do not skip important topics.
+
+Organise the summary using these headings:
+
+1. Document Introduction
+2. Important Concepts
+3. Key Points
+4. Examples
+5. Quick Revision
+
+Make the summary clear and useful for students.
+"""
+    ),
+    (
+        "human",
+        "Summarise the following study material:\n\n{text}"
+    )
+])
+
+# Use a faster Groq model specifically for summarisation
+summary_llm = get_summary_llm()
+
+summarise_chain = (
+    summarise_prompt
+    | summary_llm
+    | StrOutputParser()
+)
+
+
+# ==========================================
 # DAY 4: MAIN PROGRAM
+# ==========================================
 
 if __name__ == "__main__":
 
@@ -189,7 +242,9 @@ if __name__ == "__main__":
         )
     )
 
-    console.print(Rule("[bold green]START LEARNING[/bold green]"))
+    console.print(
+        Rule("[bold green]START LEARNING[/bold green]")
+    )
 
     topic = console.input(
         "\n[bold yellow]Enter the topic you want to learn: [/bold yellow]"
@@ -225,9 +280,12 @@ if __name__ == "__main__":
 
     level = level_options[choice]
 
-    console.print(Rule("[bold green]GENERATING EXPLANATION[/bold green]"))
+    console.print(
+        Rule("[bold green]GENERATING EXPLANATION[/bold green]")
+    )
 
     with console.status("[bold cyan]Preparing explanation..."):
+
         explanation = explain_chain.invoke({
             "topic": topic,
             "level": level
@@ -241,7 +299,9 @@ if __name__ == "__main__":
         )
     )
 
-    console.print(Rule("[bold green]REVISION PRACTICE - BATCH PROCESSING[/bold green]"))
+    console.print(
+        Rule("[bold green]REVISION PRACTICE - BATCH PROCESSING[/bold green]")
+    )
 
     topics = [
         {"level": "college", "topic": "Python Functions"},
@@ -250,9 +310,11 @@ if __name__ == "__main__":
     ]
 
     with console.status("[bold cyan]Generating revision points..."):
+
         results = study_chain.batch(topics)
 
     for item, result in zip(topics, results):
+
         console.print(
             Panel(
                 Markdown(result),

@@ -1,5 +1,10 @@
 import streamlit as st
+import time
+from io import BytesIO
+from pathlib import Path
 
+from pypdf import PdfReader
+from langchain_core.documents import Document
 from langchain_core.messages import (
     SystemMessage,
     HumanMessage,
@@ -7,7 +12,13 @@ from langchain_core.messages import (
 )
 
 from studybuddy.llm import get_llm
-from studybuddy.chains import explain_chain, study_chain, make_flashcards
+from studybuddy.chains import (
+    explain_chain,
+    study_chain,
+    make_flashcards,
+    summarise_chain
+)
+from studybuddy.loaders import load_all
 
 from rich.console import Console
 from rich.panel import Panel
@@ -117,6 +128,12 @@ if "explanation" not in st.session_state:
 if "revision_points" not in st.session_state:
     st.session_state.revision_points = None
 
+if "document_summary" not in st.session_state:
+    st.session_state.document_summary = None
+
+if "loaded_document_count" not in st.session_state:
+    st.session_state.loaded_document_count = 0
+
 
 # -----------------------------------
 # CHAT FUNCTION
@@ -155,6 +172,145 @@ def get_chat_response(user_text):
     return response.content
 
 
+def summarise_documents(uploaded_files):
+
+    documents = []
+
+    # Read uploaded files
+    for uploaded_file in uploaded_files:
+
+        file_name = uploaded_file.name
+        file_extension = Path(file_name).suffix.lower()
+
+        if file_extension == ".pdf":
+
+            pdf_reader = PdfReader(
+                BytesIO(uploaded_file.getvalue())
+            )
+
+            for page_number, page in enumerate(pdf_reader.pages):
+
+                text = page.extract_text() or ""
+
+                if text.strip():
+
+                    documents.append(
+                        Document(
+                            page_content=text,
+                            metadata={
+                                "source": file_name,
+                                "page": page_number + 1
+                            }
+                        )
+                    )
+
+        elif file_extension == ".txt":
+
+            text = uploaded_file.getvalue().decode("utf-8")
+
+            if text.strip():
+
+                documents.append(
+                    Document(
+                        page_content=text,
+                        metadata={
+                            "source": file_name
+                        }
+                    )
+                )
+
+    if not documents:
+        return None
+
+    # Group five pages/documents together
+    groups = [
+        documents[i:i + 5]
+        for i in range(0, len(documents), 5)
+    ]
+
+    group_summaries = []
+
+    progress = st.progress(0)
+    status = st.empty()
+
+    total_groups = len(groups)
+
+    # Function to retry when Groq rate limit is reached
+    def generate_summary(text):
+
+        for attempt in range(5):
+
+            try:
+
+                return summarise_chain.invoke({
+                    "text": text
+                })
+
+            except Exception as error:
+
+                error_message = str(error)
+
+                if "429" in error_message or "rate_limit" in error_message:
+
+                    wait_time = 5 * (attempt + 1)
+
+                    status.warning(
+                        f"Groq rate limit reached. "
+                        f"Retrying in {wait_time} seconds..."
+                    )
+
+                    time.sleep(wait_time)
+
+                else:
+                    raise error
+
+        raise Exception(
+            "Groq rate limit persisted after multiple retries. "
+            "Please try again later."
+        )
+
+    # Summarise each group
+    for index, group in enumerate(groups, start=1):
+
+        text_content = "\n\n".join(
+            document.page_content
+            for document in group
+        )
+
+        status.info(
+            f"Summarising group {index} of {total_groups}..."
+        )
+
+        summary = generate_summary(text_content)
+
+        group_summaries.append(summary)
+
+        progress.progress(index / total_groups)
+
+    # Generate final summary
+    status.info("Preparing final combined summary...")
+
+    final_summary = generate_summary(
+        "\n\n".join(group_summaries)
+    )
+
+    progress.progress(1.0)
+
+    status.success("Summary generated successfully!")
+
+    console.print(
+        Panel(
+            f"[green]Files processed:[/green] {len(uploaded_files)}\n"
+            f"[green]Pages/documents:[/green] {len(documents)}\n"
+            f"[green]Groups summarised:[/green] {total_groups}",
+            title="DOCUMENT SUMMARY STATUS",
+            border_style="green"
+        )
+    )
+
+    return final_summary, len(uploaded_files)
+
+
 # -----------------------------------
 # SIDEBAR
 # -----------------------------------
@@ -171,7 +327,7 @@ with st.sidebar:
 
     mode = st.radio(
         "Select a mode:",
-        ["Chat", "Explain", "Flashcards"]
+        ["Chat", "Explain", "Flashcards", "Summarise My Notes"]
     )
 
     st.divider()
@@ -223,14 +379,10 @@ if mode == "Chat":
         "or any computer science topic."
     )
 
-    # Display previous messages
-
     for message in st.session_state.messages:
 
         with st.chat_message(message["role"]):
             st.markdown(message["content"])
-
-    # Chat input
 
     prompt = st.chat_input("Ask me anything you are studying...")
 
@@ -410,6 +562,94 @@ elif mode == "Flashcards":
 
                 st.success(card.answer)
 
+# ===================================
+# MODE 4: SUMMARISE MY NOTES
+# ===================================
+
+elif mode == "Summarise My Notes":
+
+    st.subheader("📚 Summarise My Notes")
+
+    st.write(
+        "Upload your study materials and StudyBuddy "
+        "will generate a simple, organised summary."
+    )
+
+    uploaded_files = st.file_uploader(
+        "📂 Upload your study documents",
+        type=["pdf", "txt"],
+        accept_multiple_files=True,
+        help="You can upload multiple PDF and TXT files."
+    )
+
+    if uploaded_files:
+
+        st.success(
+            f"{len(uploaded_files)} file(s) selected successfully!"
+        )
+
+        st.markdown("### 📄 Uploaded Documents")
+
+        for file in uploaded_files:
+
+            st.write(
+                f"📘 {file.name} "
+                f"({file.size / 1024:.2f} KB)"
+            )
+
+    if st.button(
+        "✨ Summarise Documents",
+        use_container_width=True
+    ):
+
+        if not uploaded_files:
+
+            st.warning("Please upload at least one PDF or TXT file.")
+
+        else:
+
+            try:
+
+                with st.spinner(
+                    "StudyBuddy is reading your documents..."
+                ):
+
+                    result = summarise_documents(uploaded_files)
+
+                if result:
+
+                    summary, file_count = result
+
+                    st.session_state.document_summary = summary
+                    st.session_state.loaded_document_count = file_count
+
+                else:
+
+                    st.warning(
+                        "No readable text was found in the uploaded files."
+                    )
+
+            except Exception as error:
+
+                st.error(f"Summarisation failed: {error}")
+
+                console.print(
+                    f"[bold red]Summarisation error: {error}[/bold red]"
+                )
+
+    if st.session_state.document_summary:
+
+        st.divider()
+
+        st.success(
+            f"{st.session_state.loaded_document_count} file(s) summarised successfully!"
+        )
+
+        st.markdown("### 📝 Your Study Notes Summary")
+
+        st.markdown(
+            st.session_state.document_summary
+        )
 
 # -----------------------------------
 # FOOTER

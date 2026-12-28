@@ -1,0 +1,55 @@
+PYTHON PROGRAMMING – BASIC NOTES
+
+1. What is Python?
+Python is a high-level, interpreted programming language known for its simple syntax and readability.
+
+2. Python Lists
+A list is an ordered and mutable collection of elements.
+
+Example:
+numbers = [10, 20, 30, 40]
+
+Common methods:
+- append() – Adds an element.
+- remove() – Removes an element.
+- pop() – Removes an element by index.
+- sort() – Sorts the list.
+
+3. Python Tuples
+A tuple is an ordered and immutable collection.
+
+Example:
+values = (10, 20, 30)
+
+4. Python Sets
+A set is an unordered collection of unique elements.
+
+Example:
+numbers = {10, 20, 30}
+
+Common operations:
+- union()
+- intersection()
+- difference()
+
+5. Python Dictionaries
+A dictionary stores data in key-value pairs.
+
+Example:
+student = {"name": "Sam", "age": 20}
+
+Common methods:
+- keys()
+- values()
+- items()
+- get()
+
+6. Python Functions
+A function is a reusable block of code.
+
+Example:
+def add(a, b):
+    return a + b
+
+7. Importance of Data Structures
+Data structures help organize, store and manage data efficiently. Choosing the right data structure can improve program performance.

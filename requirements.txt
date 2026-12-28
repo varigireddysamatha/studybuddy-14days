@@ -1,6 +1,10 @@
-langchain
-langchain-groq
-langchain-ollama
-python-dotenv
-streamlit
-rich
+langchain==1.7.1
+langchain-groq==1.2.1
+langchain-ollama==1.2.0
+langchain-community==0.4.2
+python-dotenv==1.2.4
+streamlit==1.69.0
+rich==15.0.0
+pypdf==7.4.2
+beautifulsoup4==4.15.0
+pydantic==2.14.4
