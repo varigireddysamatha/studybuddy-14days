@@ -3,13 +3,13 @@ from langchain_huggingface import HuggingFaceEmbeddings
 from langchain_chroma import Chroma
 
 
-def split_docs(docs, chunk_size=1000, chunk_overlap=200):
+def split_docs(docs, chunk_size=500, chunk_overlap=100):
     splitter = RecursiveCharacterTextSplitter(
         chunk_size=chunk_size,
         chunk_overlap=chunk_overlap
     )
     return splitter.split_documents(docs)
-
+   
 
 def get_embeddings():
     return HuggingFaceEmbeddings(

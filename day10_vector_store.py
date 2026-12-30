@@ -17,7 +17,7 @@ console.print(f"Loaded documents: {len(documents)}")
 
 # Step 2: Split documents
 console.print("\n[bold yellow]2. Splitting documents...[/bold yellow]")
-chunks = split_docs(documents, chunk_size=1000, chunk_overlap=200)
+chunks = split_docs(documents, chunk_size=500, chunk_overlap=100)
 console.print(f"Generated chunks: {len(chunks)}")
 
 # Step 3: Build ChromaDB index
