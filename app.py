@@ -19,21 +19,22 @@ from studybuddy.chains import (
     summarise_chain
 )
 from studybuddy.loaders import load_all
+from studybuddy.rag import rag_chain
 
 from rich.console import Console
 from rich.panel import Panel
 from rich import box
 
 
-# -----------------------------------
+# ===================================
 # RICH TERMINAL CONFIGURATION
-# -----------------------------------
+# ===================================
 
 console = Console()
 
 console.print(
     Panel(
-        "[bold cyan]STUDYBUDDY v0.1[/bold cyan]\n"
+        "[bold cyan]STUDYBUDDY v0.2[/bold cyan]\n"
         "[white]AI-Powered Learning Assistant[/white]\n"
         "[green]Starting web application...[/green]",
         border_style="cyan",
@@ -42,9 +43,9 @@ console.print(
 )
 
 
-# -----------------------------------
+# ===================================
 # STREAMLIT PAGE CONFIGURATION
-# -----------------------------------
+# ===================================
 
 st.set_page_config(
     page_title="StudyBuddy AI",
@@ -53,9 +54,9 @@ st.set_page_config(
 )
 
 
-# -----------------------------------
+# ===================================
 # CUSTOM CSS
-# -----------------------------------
+# ===================================
 
 st.markdown("""
 <style>
@@ -85,16 +86,16 @@ div.stButton > button {
 """, unsafe_allow_html=True)
 
 
-# -----------------------------------
+# ===================================
 # LOAD LLM
-# -----------------------------------
+# ===================================
 
 llm = get_llm()
 
 
-# -----------------------------------
+# ===================================
 # STUDYBUDDY PERSONA
-# -----------------------------------
+# ===================================
 
 SYSTEM_MESSAGE = """
 You are StudyBuddy, a friendly and patient AI learning assistant.
@@ -112,9 +113,9 @@ Your responsibilities:
 """
 
 
-# -----------------------------------
+# ===================================
 # SESSION STATE
-# -----------------------------------
+# ===================================
 
 if "messages" not in st.session_state:
     st.session_state.messages = []
@@ -135,9 +136,9 @@ if "loaded_document_count" not in st.session_state:
     st.session_state.loaded_document_count = 0
 
 
-# -----------------------------------
+# ===================================
 # CHAT FUNCTION
-# -----------------------------------
+# ===================================
 
 def get_chat_response(user_text):
 
@@ -171,6 +172,10 @@ def get_chat_response(user_text):
 
     return response.content
 
+
+# ===================================
+# DOCUMENT SUMMARISATION FUNCTION
+# ===================================
 
 def summarise_documents(uploaded_files):
 
@@ -235,7 +240,7 @@ def summarise_documents(uploaded_files):
 
     total_groups = len(groups)
 
-    # Function to retry when Groq rate limit is reached
+    # Retry when Groq rate limit is reached
     def generate_summary(text):
 
         for attempt in range(5):
@@ -311,9 +316,9 @@ def summarise_documents(uploaded_files):
     return final_summary, len(uploaded_files)
 
 
-# -----------------------------------
+# ===================================
 # SIDEBAR
-# -----------------------------------
+# ===================================
 
 with st.sidebar:
 
@@ -327,7 +332,13 @@ with st.sidebar:
 
     mode = st.radio(
         "Select a mode:",
-        ["Chat", "Explain", "Flashcards", "Summarise My Notes"]
+        [
+            "Chat",
+            "Explain",
+            "Flashcards",
+            "Summarise My Notes",
+            "Ask My Notes"
+        ]
     )
 
     st.divider()
@@ -344,12 +355,12 @@ with st.sidebar:
 
     st.divider()
 
-    st.caption("StudyBuddy v0.1 | Built with Python & LangChain")
+    st.caption("StudyBuddy v0.2 | Built with Python & LangChain")
 
 
-# -----------------------------------
+# ===================================
 # MAIN HEADER
-# -----------------------------------
+# ===================================
 
 st.markdown(
     '<div class="main-title">🎓 StudyBuddy AI</div>',
@@ -562,6 +573,7 @@ elif mode == "Flashcards":
 
                 st.success(card.answer)
 
+
 # ===================================
 # MODE 4: SUMMARISE MY NOTES
 # ===================================
@@ -642,7 +654,8 @@ elif mode == "Summarise My Notes":
         st.divider()
 
         st.success(
-            f"{st.session_state.loaded_document_count} file(s) summarised successfully!"
+            f"{st.session_state.loaded_document_count} file(s) "
+            "summarised successfully!"
         )
 
         st.markdown("### 📝 Your Study Notes Summary")
@@ -651,9 +664,118 @@ elif mode == "Summarise My Notes":
             st.session_state.document_summary
         )
 
-# -----------------------------------
+
+# ===================================
+# MODE 5: ASK MY NOTES (RAG)
+# ===================================
+
+elif mode == "Ask My Notes":
+
+    st.subheader("📚 Ask My Notes")
+
+    st.write(
+        "Ask questions from your uploaded learning resources. "
+        "StudyBuddy retrieves relevant information and answers "
+        "using your notes."
+    )
+
+    st.info(
+        "StudyBuddy uses your existing Python and DSA knowledge base. "
+        "If the answer is not available in your notes, it will say so."
+    )
+
+    question = st.text_input(
+        "Enter your question",
+        placeholder="Example: What is a Python dictionary?"
+    )
+
+    if st.button(
+        "🔍 Find Answer",
+        use_container_width=True
+    ):
+
+        if not question.strip():
+
+            st.warning("Please enter a question.")
+
+        else:
+
+            try:
+
+                with st.spinner(
+                    "Searching your notes and preparing an answer..."
+                ):
+
+                    result = rag_chain.invoke(question)
+
+                st.markdown("### 💡 StudyBuddy Answer")
+
+                st.markdown(result["answer"])
+
+                st.divider()
+
+                if result["answer"].strip() == "I don't know from these notes.":
+
+                    st.info(
+                        "No relevant supporting information found in your notes."
+                    )
+
+                else:
+
+                    st.markdown("### 📖 Retrieved Sources")
+
+                    if result["sources"]:
+
+                        with st.expander(
+                            "View source documents and pages",
+                            expanded=True
+                        ):
+
+                            for source in result["sources"]:
+
+                                file_name = source["file"]
+                                page = source["page"]
+
+                                if isinstance(page, int):
+
+                                    page_text = f"Page {page + 1}"
+
+                                else:
+
+                                    page_text = "Page not available"
+
+                                st.markdown(
+                                    f"📄 **{file_name}** — {page_text}"
+                                )
+
+                    else:
+
+                        st.warning(
+                            "No source documents were retrieved."
+                        )
+
+                console.print(
+                    Panel(
+                        "[green]RAG answer generated successfully![/green]",
+                        title="ASK MY NOTES STATUS",
+                        border_style="green"
+                    )
+                )
+
+            except Exception as error:
+
+                st.error(
+                    f"Unable to answer your question: {error}"
+                )
+
+                console.print(
+                    f"[bold red]RAG error: {error}[/bold red]"
+                )
+
+
+# ===================================
 # FOOTER
-# -----------------------------------
+# ===================================
 
 st.divider()
 
