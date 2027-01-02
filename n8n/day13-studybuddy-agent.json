@@ -1,0 +1,161 @@
+{
+  "name": "StudyBuddy - Day 13 AI Agent",
+  "nodes": [
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.5,
+      "position": [
+        0,
+        0
+      ],
+      "id": "8d817597-60b6-48fd-a075-9eece2ef26ad",
+      "name": "When chat message received",
+      "webhookId": "cf8bd793-8904-4772-94dc-3482d04909d3"
+    },
+    {
+      "parameters": {
+        "options": {
+          "systemMessage": "You are StudyBuddy, a friendly AI study assistant for beginners.\n\nRules:\n\n1. Use the Wikipedia tool whenever you need background facts or dates.\n\n2. Always use the Calculator tool for arithmetic instead of guessing.\n\n3. Keep explanations clear, beginner-friendly and under 150 words.\n\n4. End every explanation with one short check-your-understanding question.\n\n5. Explain technical concepts using simple examples.\n\n6. If a user asks about a previously discussed topic, use conversation memory to answer.\n\n7. If a tool is not required, answer directly using your knowledge.\n\nYour goal is to help students understand concepts,\nimprove their knowledge and learn effectively."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        224,
+        0
+      ],
+      "id": "2040ccd6-d363-477e-ad9a-bd8697489e84",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "model": "openai/gpt-oss-20b",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "typeVersion": 1,
+      "position": [
+        96,
+        208
+      ],
+      "id": "c2e66384-5bd2-4b5d-9a38-7e1c1962675e",
+      "name": "Groq Chat Model",
+      "credentials": {
+        "groqApi": {
+          "id": "LdtLNEDnhgsAL9Ge",
+          "name": "Groq account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "contextWindowLength": 2
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.4,
+      "position": [
+        240,
+        208
+      ],
+      "id": "f78d9a87-f9d4-4a6d-8d46-f5b49841d210",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.toolWikipedia",
+      "typeVersion": 1,
+      "position": [
+        384,
+        208
+      ],
+      "id": "97a443ba-5285-4a64-ac5e-5ab457e96cb8",
+      "name": "Wikipedia"
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.toolCalculator",
+      "typeVersion": 1,
+      "position": [
+        368,
+        224
+      ],
+      "id": "d289f966-95fb-4329-88db-c95df7cd668e",
+      "name": "Calculator"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Groq Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wikipedia": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Calculator": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": true
+  },
+  "versionId": "6d7bb96c-294e-4d6b-9bb7-ed6a916d73a0",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "2d36fe1e88dc93ac2b347403ca288cdc7f004607afc9b71b994e114a8c4ced50"
+  },
+  "nodeGroups": [],
+  "id": "uILazXY1M6A9DdXv",
+  "tags": []
+}
